@@ -560,13 +560,11 @@ ol_option_filename_clicked (GtkButton *button,
 {
   ol_log_func ();
   ol_assert (options.filename_menu != NULL);
-  gtk_menu_popup (GTK_MENU (options.filename_menu),
-                  NULL,         /* parent_menu_shell */
-                  NULL,         /* parent_menu_item */
-                  NULL,         /* func */
-                  NULL,         /* data */
-                  1,
-                  gtk_get_current_event_time());
+  gtk_menu_popup_at_widget (GTK_MENU (options.filename_menu),
+                            GTK_WIDGET (button),
+                            GDK_GRAVITY_SOUTH_WEST,
+                            GDK_GRAVITY_NORTH_WEST,
+                            NULL);
 }
 
 void
@@ -987,10 +985,11 @@ font_str_changed (GtkFontButton *widget,
   ol_assert (GTK_IS_FONT_BUTTON (widget));
   ol_assert (option != NULL);
   OlConfigProxy *config = ol_config_proxy_get_instance ();
-  const char *value = gtk_font_button_get_font_name (GTK_FONT_BUTTON (widget));
+  gchar *value = gtk_font_chooser_get_font (GTK_FONT_CHOOSER (widget));
   ol_config_proxy_set_string (config,
                               option->key,
                               value);
+  g_free (value);
 }
 
 static void
@@ -1170,7 +1169,7 @@ load_font_str_options ()
     GtkWidget *button = ol_gui_get_widget (font_str_options[i].widget_name);
     if (GTK_IS_FONT_BUTTON (button))
     {
-      gtk_font_button_set_font_name (GTK_FONT_BUTTON (button), config_value);
+      gtk_font_chooser_set_font (GTK_FONT_CHOOSER (button), config_value);
     }
     g_free (config_value);
   }
@@ -1261,7 +1260,7 @@ set_list_content (GtkTreeView *view, char **list)
     gtk_list_store_append (store, &iter);
     gtk_list_store_set (store, &iter,
                         TEXT_COLUMN, list[i],
-                        REMOVE_COLUMN, GTK_STOCK_REMOVE,
+                        REMOVE_COLUMN, "list-remove",
                         -1);
     GtkTreePath *path = gtk_tree_model_get_path (model, &iter);
 
@@ -1692,9 +1691,9 @@ ol_option_show ()
     options.path_chooser = gtk_file_chooser_dialog_new (_("Select a folder"),
                                                         GTK_WINDOW (window),
                                                         GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER,
-                                                        GTK_STOCK_CANCEL,
+                                                        _("_Cancel"),
                                                         GTK_RESPONSE_CANCEL,
-                                                        GTK_STOCK_OPEN,
+                                                        _("_Open"),
                                                         GTK_RESPONSE_ACCEPT,
                                                         NULL);
 #if GTK_CHECK_VERSION (2, 18, 0)
