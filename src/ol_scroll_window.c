@@ -179,14 +179,19 @@ ol_scroll_window_init (OlScrollWindow *self)
     gtk_window_set_decorated (GTK_WINDOW(self), FALSE);
     gtk_widget_set_app_paintable (GTK_WIDGET (self), TRUE);
     /* We need an additional widget to paint on */
-    priv->window_container = gtk_alignment_new (0.0, 0.0, 1.0, 1.0);
-    gtk_widget_set_redraw_on_allocate(priv->window_container, TRUE);
+    priv->window_container = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+    gtk_widget_set_hexpand (priv->window_container, TRUE);
+    gtk_widget_set_vexpand (priv->window_container, TRUE);
+    gtk_widget_set_redraw_on_allocate (priv->window_container, TRUE);
     gtk_container_add (GTK_CONTAINER (self), priv->window_container);
     /* Set toolbar container */
-    priv->toolbar_container = GTK_CONTAINER (gtk_alignment_new (1.0, 0.0, 0.0, 0.0));
-    gtk_alignment_set_padding (GTK_ALIGNMENT (priv->toolbar_container),
-                               priv->padding_x, priv->padding_x,
-                               priv->padding_x, priv->padding_x);
+    priv->toolbar_container = GTK_CONTAINER (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0));
+    gtk_widget_set_halign (GTK_WIDGET (priv->toolbar_container), GTK_ALIGN_END);
+    gtk_widget_set_valign (GTK_WIDGET (priv->toolbar_container), GTK_ALIGN_START);
+    gtk_widget_set_margin_start (GTK_WIDGET (priv->toolbar_container), priv->padding_x);
+    gtk_widget_set_margin_end (GTK_WIDGET (priv->toolbar_container), priv->padding_x);
+    gtk_widget_set_margin_top (GTK_WIDGET (priv->toolbar_container), priv->padding_x);
+    gtk_widget_set_margin_bottom (GTK_WIDGET (priv->toolbar_container), priv->padding_x);
     gtk_container_add (GTK_CONTAINER (priv->window_container),
                        GTK_WIDGET (priv->toolbar_container));
     gtk_widget_show_all (priv->window_container);
@@ -205,28 +210,9 @@ ol_scroll_window_init (OlScrollWindow *self)
 }
 
 static void
-ol_scroll_window_dispose(GObject *object)
-{
-    OlScrollWindow *self = (OlScrollWindow *)object;
-    OlScrollWindowPrivate *priv = OL_SCROLL_WINDOW_GET_PRIVATE (self);
-    /* Check if not NULL! To avoid calling dispose multiple times */
-    if(priv != NULL)
-    {
-        /* Deallocate contents of the private data, if any */
-        /* Deallocate private data structure */
-        g_free(priv);
-        /* And finally set the opaque pointer back to NULL, so that
-         *  we don't deallocate it twice. */
-        (OL_SCROLL_WINDOW(self))->priv = NULL;
-    }
-}
-
-static void
 ol_scroll_window_class_init (OlScrollWindowClass *klass)
 {
-  GObjectClass *gobject_class;
   GtkWidgetClass *gtkobject_class;
-  gobject_class = G_OBJECT_CLASS (klass);
   gtkobject_class = GTK_WIDGET_CLASS (klass);
   gtkobject_class->destroy = ol_scroll_window_destroy;
   /* install signals */
@@ -850,28 +836,36 @@ ol_scroll_window_update_cursor (GtkWidget *widget,
   {
     switch (edge) {
     case GDK_WINDOW_EDGE_EAST:
-      cursor = gdk_cursor_new (GDK_RIGHT_SIDE);
+      cursor = gdk_cursor_new_for_display (gtk_widget_get_display (widget),
+                                           GDK_RIGHT_SIDE);
       break;
     case GDK_WINDOW_EDGE_WEST:
-      cursor = gdk_cursor_new (GDK_LEFT_SIDE);
+      cursor = gdk_cursor_new_for_display (gtk_widget_get_display (widget),
+                                           GDK_LEFT_SIDE);
       break;
     case GDK_WINDOW_EDGE_NORTH:
-      cursor = gdk_cursor_new (GDK_TOP_SIDE);
+      cursor = gdk_cursor_new_for_display (gtk_widget_get_display (widget),
+                                           GDK_TOP_SIDE);
       break;
     case GDK_WINDOW_EDGE_SOUTH:
-      cursor = gdk_cursor_new (GDK_BOTTOM_SIDE);
+      cursor = gdk_cursor_new_for_display (gtk_widget_get_display (widget),
+                                           GDK_BOTTOM_SIDE);
       break;
     case GDK_WINDOW_EDGE_NORTH_EAST:
-      cursor = gdk_cursor_new (GDK_TOP_RIGHT_CORNER);
+      cursor = gdk_cursor_new_for_display (gtk_widget_get_display (widget),
+                                           GDK_TOP_RIGHT_CORNER);
       break;
     case GDK_WINDOW_EDGE_NORTH_WEST:
-      cursor = gdk_cursor_new (GDK_TOP_LEFT_CORNER);
+      cursor = gdk_cursor_new_for_display (gtk_widget_get_display (widget),
+                                           GDK_TOP_LEFT_CORNER);
       break;
     case GDK_WINDOW_EDGE_SOUTH_EAST:
-      cursor = gdk_cursor_new (GDK_BOTTOM_RIGHT_CORNER);
+      cursor = gdk_cursor_new_for_display (gtk_widget_get_display (widget),
+                                           GDK_BOTTOM_RIGHT_CORNER);
       break;
     case GDK_WINDOW_EDGE_SOUTH_WEST:
-      cursor = gdk_cursor_new (GDK_BOTTOM_LEFT_CORNER);
+      cursor = gdk_cursor_new_for_display (gtk_widget_get_display (widget),
+                                           GDK_BOTTOM_LEFT_CORNER);
       break;
     }
   }
